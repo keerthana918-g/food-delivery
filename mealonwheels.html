@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal on Wheels - Your AI Food Ordering Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* NEW: Added a fixed, full-screen picture background */
+            background-image: linear-gradient(rgba(249, 250, 251, 0.8), rgba(249, 250, 251, 0.8)), url('https://images.unsplash.com/photo-1495195129352-aeb3625ee539?q=80&w=2070&auto=format&fit=crop');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .hero-bg {
+            background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .filter-btn.active {
+            background-color: #DC2626; /* red-600 */
+            color: white;
+        }
+        /* NEW: Footer background image */
+        .footer-bg {
+            background-image: linear-gradient(rgba(29, 35, 42, 0.9), rgba(29, 35, 42, 0.9)), url('https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        /* For horizontal scrolling on small screens */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Main Container -->
+    <div id="app-container" class="min-h-screen flex flex-col bg-transparent">
+
+        <!-- Header -->
+        <header class="bg-white/80 backdrop-blur-md shadow-md sticky top-0 z-50">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <a href="#" onclick="navigateTo('home')" class="text-3xl font-bold text-red-600">Meal on Wheels</a>
+                
+                <div class="flex items-center space-x-4">
+                    <a href="#" onclick="navigateTo('cart')" class="relative text-gray-600 hover:text-red-600 transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </a>
+                    <div id="auth-links">
+                        <a href="#" onclick="navigateTo('login')" class="hidden sm:inline-block text-gray-600 hover:text-red-600 transition-colors font-medium">Login</a>
+                        <a href="#" onclick="navigateTo('signup')" class="hidden sm:inline-block bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition-colors font-bold">Sign Up</a>
+                    </div>
+                    <div id="user-profile" class="hidden items-center space-x-2">
+                         <span id="user-name" class="font-medium text-gray-700"></span>
+                         <button onclick="logout()" class="text-gray-600 hover:text-red-600"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Cuisine Navigation Bar (Top Footer) -->
+        <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-[72px] z-40 shadow-sm">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-center items-center space-x-6 md:space-x-10 overflow-x-auto no-scrollbar">
+                <a href="#" onclick="navigateTo('menu', { category: 'Indian' })" class="text-gray-700 hover:text-red-600 font-medium whitespace-nowrap transition-colors">Indian</a>
+                <a href="#" onclick="navigateTo('menu', { category: 'Chinese' })" class="text-gray-700 hover:text-red-600 font-medium whitespace-nowrap transition-colors">Chinese</a>
+                <a href="#" onclick="navigateTo('menu', { category: 'Italian' })" class="text-gray-700 hover:text-red-600 font-medium whitespace-nowrap transition-colors">Italian</a>
+                <a href="#" onclick="navigateTo('menu', { category: 'Continental' })" class="text-gray-700 hover:text-red-600 font-medium whitespace-nowrap transition-colors">Continental</a>
+                <a href="#" onclick="navigateTo('menu', { category: 'Desserts' })" class="text-gray-700 hover:text-red-600 font-medium whitespace-nowrap transition-colors">Desserts</a>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-grow">
+            <!-- All page content will be dynamically inserted here -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer-bg text-white mt-12">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-red-500 mb-4">Meal on Wheels</h3>
+                        <p class="text-gray-300">&copy; 2024 Meal on Wheels Inc. <br> All rights reserved.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4">Explore Cuisines</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" onclick="navigateTo('menu', { category: 'Indian' })" class="text-gray-300 hover:text-white">Indian</a></li>
+                            <li><a href="#" onclick="navigateTo('menu', { category: 'Chinese' })" class="text-gray-300 hover:text-white">Chinese</a></li>
+                            <li><a href="#" onclick="navigateTo('menu', { category: 'Italian' })" class="text-gray-300 hover:text-white">Italian</a></li>
+                            <li><a href="#" onclick="navigateTo('menu', { category: 'Continental' })" class="text-gray-300 hover:text-white">Continental</a></li>
+                             <li><a href="#" onclick="navigateTo('menu', { category: 'Desserts' })" class="text-gray-300 hover:text-white">Desserts</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4">About Us</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-300 hover:text-white">Our Story</a></li>
+                            <li><a href="#" class="text-gray-300 hover:text-white">Careers</a></li>
+                            <li><a href="#" class="text-gray-300 hover:text-white">Press</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4">Follow Us</h4>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-facebook-f text-xl"></i></a>
+                            <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                            <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const mainContent = document.getElementById('main-content');
+        const cartCountEl = document.getElementById('cart-count');
+        const authLinksEl = document.getElementById('auth-links');
+        const userProfileEl = document.getElementById('user-profile');
+        const userNameEl = document.getElementById('user-name');
+
+        // --- MOCK DATA: Expanded Menu ---
+        const menuItems = [
+            // Indian
+            { id: 1, name: 'Chicken Biryani', category: 'Indian', price: 350, description: 'Aromatic basmati rice with succulent chicken and exotic spices.', image: 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?q=80&w=2070&auto=format&fit=crop' },
+            { id: 2, name: 'Paneer Butter Masala', category: 'Indian', price: 280, description: 'Soft paneer cubes in a rich, creamy tomato and butter gravy.', image: 'https://images.unsplash.com/photo-1603894584379-38d1931d279a?q=80&w=2070&auto=format&fit=crop' },
+            { id: 14, name: 'Butter Chicken', category: 'Indian', price: 380, description: 'Tender chicken in a mildly spiced tomato sauce, rich and creamy.', image: 'https://images.unsplash.com/photo-1565557623262-b27fa2524a24?q=80&w=1974&auto=format&fit=crop' },
+            { id: 15, name: 'Dal Makhani', category: 'Indian', price: 250, description: 'Creamy and buttery black lentils, slow-cooked to perfection.', image: 'https://images.unsplash.com/photo-1628139343625-4521a8192a59?q=80&w=2070&auto=format&fit=crop' },
+            { id: 16, name: 'Samosa (2 pcs)', category: 'Indian', price: 80, description: 'Crispy pastry filled with spiced potatoes and peas.', image: 'https://images.unsplash.com/photo-1601050690594-7072e6195b00?q=80&w=2070&auto=format&fit=crop' },
+            { id: 3, name: 'Garlic Naan', category: 'Indian', price: 60, description: 'Soft, fluffy flatbread topped with garlic and butter.', image: 'https://images.unsplash.com/photo-1626728043233-4a78a17f62ae?q=80&w=1974&auto=format&fit=crop' },
+            // Chinese
+            { id: 4, name: 'Veg Manchurian', category: 'Chinese', price: 220, description: 'Crispy fried vegetable balls in a tangy Manchurian sauce.', image: 'https://images.unsplash.com/photo-1604329763328-337c154a613f?q=80&w=2070&auto=format&fit=crop' },
+            { id: 5, name: 'Steamed Momos', category: 'Chinese', price: 180, description: 'Delicate dumplings filled with spiced vegetables, served with a fiery dip.', image: 'https://images.unsplash.com/photo-1670101382498-ea4989601a88?q=80&w=2070&auto=format&fit=crop' },
+            { id: 6, name: 'Hakka Noodles', category: 'Chinese', price: 200, description: 'Stir-fried noodles with a mix of fresh vegetables and classic sauces.', image: 'https://images.unsplash.com/photo-1642821373181-696a5892f295?q=80&w=1932&auto=format&fit=crop' },
+            { id: 17, name: 'Chilli Paneer', category: 'Chinese', price: 260, description: 'Stir-fried paneer cubes tossed with bell peppers and onions in a spicy sauce.', image: 'https://images.unsplash.com/photo-1599493356627-0b5a15998b34?q=80&w=1964&auto=format&fit=crop' },
+            { id: 18, name: 'Spring Rolls', category: 'Chinese', price: 160, description: 'Crispy rolls filled with shredded vegetables, served with sweet chili sauce.', image: 'https://images.unsplash.com/photo-1585109691369-d18a0418579c?q=80&w=2070&auto=format&fit=crop' },
+            // Italian
+            { id: 7, name: 'Margherita Pizza', category: 'Italian', price: 450, description: 'Classic pizza with fresh mozzarella, tomatoes, and basil.', image: 'https://images.unsplash.com/photo-1598021680133-eb3a160ddd34?q=80&w=1964&auto=format&fit=crop' },
+            { id: 8, name: 'Penne Alfredo Pasta', category: 'Italian', price: 400, description: 'Penne pasta in a creamy, cheesy Alfredo sauce with herbs.', image: 'https://images.unsplash.com/photo-1621996346565-e326e22e3924?q=80&w=2064&auto=format&fit=crop' },
+            { id: 19, name: 'Lasagna', category: 'Italian', price: 480, description: 'Layers of pasta, bolognese sauce, and cheese, baked to perfection.', image: 'https://images.unsplash.com/photo-1599305459392-27a35026b6b7?q=80&w=1974&auto=format&fit=crop' },
+            { id: 20, name: 'Garlic Bread with Cheese', category: 'Italian', price: 220, description: 'Toasted bread with garlic butter, herbs, and melted mozzarella.', image: 'https://images.unsplash.com/photo-1627485830263-9a7815951d87?q=80&w=2070&auto=format&fit=crop' },
+            // Continental
+            { id: 9, name: 'Grilled Chicken Steak', category: 'Continental', price: 550, description: 'Juicy grilled chicken with mashed potatoes and sautéed vegetables.', image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?q=80&w=2070&auto=format&fit=crop' },
+            { id: 21, name: 'Fish and Chips', category: 'Continental', price: 450, description: 'Crispy battered fish served with french fries and tartar sauce.', image: 'https://images.unsplash.com/photo-1579887829693-22851d7da26b?q=80&w=1974&auto=format&fit=crop' },
+            { id: 22, name: 'Caesar Salad', category: 'Continental', price: 320, description: 'Romaine lettuce and croutons dressed with Parmesan cheese and Caesar dressing.', image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?q=80&w=2070&auto=format&fit=crop' },
+            // Desserts
+            { id: 10, name: 'Chocolate Lava Cake', category: 'Desserts', price: 250, description: 'Warm chocolate cake with a gooey, molten center.', image: 'https://images.unsplash.com/photo-1610432342861-c4d315085354?q=80&w=1974&auto=format&fit=crop' },
+            { id: 11, name: 'Gulab Jamun', category: 'Desserts', price: 150, description: 'Soft, spongy milk-solid balls soaked in a fragrant sugar syrup.', image: 'https://images.unsplash.com/photo-1613545327226-5a4fb1297b55?q=80&w=2070&auto=format&fit=crop' },
+            { id: 12, name: 'Red Velvet Cake', category: 'Desserts', price: 300, description: 'A rich, moist cake with a hint of cocoa and cream cheese frosting.', image: 'https://images.unsplash.com/photo-1616541823729-00fe0aacd3be?q=80&w=1974&auto=format&fit=crop' },
+            { id: 13, name: 'Trio of Ice Cream', category: 'Desserts', price: 220, description: 'Scoops of vanilla, chocolate, and strawberry ice cream.', image: 'https://images.unsplash.com/photo-1580915411954-282cb1b0d780?q=80&w=1974&auto=format&fit=crop' },
+            { id: 23, name: 'New York Cheesecake', category: 'Desserts', price: 320, description: 'A rich, dense, and creamy cheesecake with a graham cracker crust.', image: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?q=80&w=1978&auto=format&fit=crop' },
+            { id: 24, name: 'Fudgy Brownie', category: 'Desserts', price: 280, description: 'A warm, gooey chocolate brownie served with a scoop of vanilla ice cream.', image: 'https://images.unsplash.com/photo-1590083753964-39933534d796?q=80&w=1974&auto=format&fit=crop' },
+        ];
+
+        // --- State Management (Using localStorage for persistence) ---
+        let state = {
+            cart: JSON.parse(localStorage.getItem('cart')) || [],
+            user: JSON.parse(localStorage.getItem('user')) || null,
+            location: null,
+        };
+
+        function updateCartCount() {
+            cartCountEl.textContent = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function saveState() {
+            localStorage.setItem('cart', JSON.stringify(state.cart));
+            localStorage.setItem('user', JSON.stringify(state.user));
+        }
+
+        function checkAuth() {
+            if (state.user) {
+                authLinksEl.classList.add('hidden');
+                userProfileEl.classList.remove('hidden');
+                userProfileEl.classList.add('flex');
+                userNameEl.textContent = `Hi, ${state.user.name}`;
+            } else {
+                authLinksEl.classList.remove('hidden');
+                userProfileEl.classList.add('hidden');
+                userProfileEl.classList.remove('flex');
+            }
+        }
+
+        // --- Page Templates ---
+        const pages = {
+            home: `
+                <div class="hero-bg text-white">
+                    <div class="bg-black bg-opacity-50 min-h-[calc(60vh-72px)] flex items-center justify-center">
+                        <div class="text-center p-4 fade-in">
+                            <h1 class="text-4xl md:text-6xl font-bold mb-4">What are you craving today?</h1>
+                            <p class="text-lg md:text-xl mb-8">Your personal AI assistant for discovering the best local food.</p>
+                            <div class="bg-white rounded-full p-2 max-w-2xl mx-auto flex items-center shadow-lg">
+                                <i class="fas fa-map-marker-alt text-gray-400 mx-4"></i>
+                                <input id="location-input" type="text" placeholder="Enter your delivery address" class="w-full bg-transparent focus:outline-none text-gray-800">
+                                <button id="location-btn" onclick="getLocation()" class="bg-gray-200 text-gray-600 px-4 py-2 rounded-full hover:bg-gray-300 mx-2"><i class="fas fa-crosshairs"></i></button>
+                                <button onclick="findRestaurants()" class="bg-red-600 text-white px-6 py-3 rounded-full font-bold hover:bg-red-700 transition-colors">Explore Cuisines</button>
+                            </div>
+                            <p id="location-status" class="mt-4 text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <h2 class="text-3xl font-bold text-center mb-8">Chef's Recommendations</h2>
+                    <div id="popular-dishes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <!-- Popular dishes will be injected here -->
+                    </div>
+                </div>
+            `,
+            login: `
+                <div class="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-md w-full space-y-8 bg-white/90 backdrop-blur-sm p-10 rounded-xl shadow-lg fade-in">
+                        <div><h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Sign in to your account</h2></div>
+                        <form class="mt-8 space-y-6" onsubmit="login(event)">
+                            <div class="rounded-md shadow-sm -space-y-px">
+                                <div><input id="email-address" name="email" type="email" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-red-500 focus:border-red-500" placeholder="Email address"></div>
+                                <div><input id="password" name="password" type="password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-red-500 focus:border-red-500" placeholder="Password"></div>
+                            </div>
+                            <div><button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Sign in</button></div>
+                        </form>
+                    </div>
+                </div>
+            `,
+            signup: `
+                <div class="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-md w-full space-y-8 bg-white/90 backdrop-blur-sm p-10 rounded-xl shadow-lg fade-in">
+                         <div><h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Create a new account</h2></div>
+                        <form class="mt-8 space-y-6" onsubmit="signup(event)">
+                            <div class="rounded-md shadow-sm space-y-4">
+                                <input id="signup-name" name="name" type="text" required class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500" placeholder="Full Name">
+                                <input id="signup-email" name="email" type="email" required class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500" placeholder="Email address">
+                                <input id="signup-password" name="password" type="password" required class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-red-500 focus:border-red-500" placeholder="Password">
+                            </div>
+                            <div><button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Sign up</button></div>
+                        </form>
+                    </div>
+                </div>
+            `,
+            menu: (params) => {
+                const categories = ['All', ...new Set(menuItems.map(item => item.category))];
+                return `
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+                    <h2 class="text-3xl font-bold mb-2">Explore Our Menu</h2>
+                    <p class="text-gray-600 mb-6">Let me help you find the perfect dish. Use the filters below to narrow your search.</p>
+                    
+                    <div id="filter-container" class="flex flex-wrap gap-2 mb-8">
+                        ${categories.map(cat => `<button class="filter-btn px-4 py-2 rounded-full font-semibold bg-white shadow-sm hover:bg-gray-100 transition-colors ${(!params.category && cat === 'All') || params.category === cat ? 'active' : ''}" onclick="filterMenu('${cat}')">${cat}</button>`).join('')}
+                    </div>
+
+                    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        <!-- Menu items will be rendered here by renderMenuItems() -->
+                    </div>
+                </div>
+            `},
+            cart: `
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+                    <h2 class="text-3xl font-bold mb-8">Your Cart</h2>
+                    <div id="cart-items-container"></div>
+                </div>
+            `,
+            orderTracking: `
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+                    <h2 class="text-3xl font-bold mb-2">Order Tracking</h2>
+                    <p class="text-gray-600 mb-8">Your food is on the way!</p>
+                    <div class="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg">
+                        <div id="customer-view">
+                            <div class="relative">
+                                <div class="absolute left-0 top-1/2 w-full h-1 bg-gray-200"></div>
+                                <div id="progress-bar" class="absolute left-0 top-1/2 h-1 bg-green-500 transition-all duration-1000" style="width: 10%;"></div>
+                                <div class="relative flex justify-between text-center">
+                                    <div class="w-1/4"><div id="status-icon-1" class="w-8 h-8 mx-auto rounded-full bg-green-500 text-white flex items-center justify-center"><i class="fas fa-check"></i></div><p class="mt-2 text-sm font-medium">Order Placed</p></div>
+                                    <div class="w-1/4"><div id="status-icon-2" class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-white flex items-center justify-center"><i class="fas fa-utensils"></i></div><p class="mt-2 text-sm text-gray-500">Preparing</p></div>
+                                    <div class="w-1/4"><div id="status-icon-3" class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-white flex items-center justify-center"><i class="fas fa-motorcycle"></i></div><p class="mt-2 text-sm text-gray-500">Out for Delivery</p></div>
+                                    <div class="w-1/4"><div id="status-icon-4" class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-white flex items-center justify-center"><i class="fas fa-home"></i></div><p class="mt-2 text-sm text-gray-500">Delivered</p></div>
+                                </div>
+                            </div>
+                            <p id="status-message" class="text-center mt-8 text-lg font-semibold">Your order has been placed successfully.</p>
+                        </div>
+                        <div id="delivery-view" class="mt-12 border-t pt-8">
+                            <h3 class="text-2xl font-bold mb-4">Delivery Partner View</h3>
+                            <div class="bg-gray-100 p-6 rounded-lg">
+                                <p><strong>Destination:</strong> <span id="delivery-address">Fetching address...</span></p>
+                                <p><strong>Status:</strong> <span id="delivery-status">Picking up order from restaurant.</span></p>
+                                <div class="mt-4 h-64 bg-gray-300 rounded-lg flex items-center justify-center text-gray-500">[ Map Simulation Placeholder ]</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        };
+
+        // --- Page Rendering Logic ---
+        function navigateTo(page, params = {}) {
+            mainContent.innerHTML = typeof pages[page] === 'function' ? pages[page](params) : pages[page];
+            window.scrollTo(0, 0);
+
+            // Post-render actions
+            if (page === 'home') {
+                renderPopularDishes();
+            } else if (page === 'menu') {
+                renderMenuItems(params.category || 'All');
+            } else if (page === 'cart') {
+                renderCart();
+            } else if (page === 'orderTracking') {
+                startOrderSimulation();
+                document.getElementById('delivery-address').textContent = state.location || 'User address not provided';
+            }
+        }
+        
+        // --- Menu Page Functions ---
+        function renderMenuItems(category) {
+            const menuGrid = document.getElementById('menu-grid');
+            const filteredItems = category === 'All' ? menuItems : menuItems.filter(item => item.category === category);
+            
+            if (!menuGrid) return;
+            
+            menuGrid.innerHTML = filteredItems.map(item => `
+                <div class="bg-white/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300 flex flex-col">
+                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="font-bold text-lg">${item.name}</h3>
+                        <p class="text-sm text-gray-500 mb-2">${item.category}</p>
+                        <p class="text-sm text-gray-600 flex-grow">${item.description}</p>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="font-bold text-xl text-red-600">₹${item.price.toFixed(2)}</span>
+                            <button onclick="addToCart(${item.id})" class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-semibold hover:bg-red-200 transition-colors">Add <i class="fas fa-plus ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMenu(category) {
+            // Update active button style
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(button => {
+                if (button.textContent === category) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+            // Render the filtered menu
+            renderMenuItems(category);
+        }
+
+        // --- Homepage Functions ---
+        function renderPopularDishes() {
+            const popularDishesContainer = document.getElementById('popular-dishes');
+            const dishesToShow = menuItems.filter(item => [1, 14, 7, 6].includes(item.id)); // Show specific popular dishes
+            popularDishesContainer.innerHTML = dishesToShow.map(item => `
+                <div class="bg-white/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300 flex flex-col">
+                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="font-bold text-lg">${item.name}</h3>
+                        <p class="text-sm text-gray-500 mb-2">${item.category}</p>
+                        <p class="text-sm text-gray-600 flex-grow">${item.description}</p>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="font-bold text-xl text-red-600">₹${item.price.toFixed(2)}</span>
+                            <button onclick="addToCart(${item.id})" class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-semibold hover:bg-red-200 transition-colors">Add <i class="fas fa-plus ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // --- Cart Page Functions ---
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg">
+                        <i class="fas fa-shopping-basket text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-2xl font-bold">Your cart is empty</h3>
+                        <p class="text-gray-500 mt-2">Looks like you haven't added anything yet. Let's find something delicious!</p>
+                        <button onclick="navigateTo('menu', {})" class="mt-6 bg-red-600 text-white px-6 py-3 rounded-full font-bold hover:bg-red-700 transition-colors">Start Ordering</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = 50.00;
+            const total = subtotal + deliveryFee;
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-4">
+                        ${state.cart.map(item => `
+                            <div class="flex items-center bg-white/90 backdrop-blur-sm p-4 rounded-lg shadow-md">
+                                <img src="${item.image}" class="w-20 h-20 rounded-md object-cover">
+                                <div class="flex-grow ml-4">
+                                    <h4 class="font-bold">${item.name}</h4>
+                                    <p class="text-sm text-gray-500">₹${item.price.toFixed(2)}</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="updateQuantity(${item.id}, -1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300">-</button>
+                                    <span>${item.quantity}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300">+</button>
+                                </div>
+                                <div class="ml-4 font-bold w-24 text-right">
+                                    ₹${(item.price * item.quantity).toFixed(2)}
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="ml-4 text-gray-400 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-sm p-6 rounded-lg shadow-lg h-fit">
+                        <h3 class="text-xl font-bold border-b pb-4">Order Summary</h3>
+                        <div class="space-y-2 mt-4">
+                            <div class="flex justify-between"><span>Subtotal</span><span>₹${subtotal.toFixed(2)}</span></div>
+                            <div class="flex justify-between"><span>Delivery Fee</span><span>₹${deliveryFee.toFixed(2)}</span></div>
+                            <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2"><span>Total</span><span>₹${total.toFixed(2)}</span></div>
+                        </div>
+                        <button onclick="placeOrder()" class="mt-6 w-full bg-red-600 text-white py-3 rounded-full font-bold hover:bg-red-700 transition-colors">Place Order</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Order Simulation ---
+        function startOrderSimulation() {
+            const progressBar = document.getElementById('progress-bar');
+            const statusMessage = document.getElementById('status-message');
+            const deliveryStatus = document.getElementById('delivery-status');
+            const icons = [document.getElementById('status-icon-2'), document.getElementById('status-icon-3'), document.getElementById('status-icon-4')];
+            const messages = ['Your food is being prepared.', 'Your order is out for delivery!', 'Your order has been delivered. Enjoy!'];
+            const deliveryMessages = ['Driver is heading to your location.', 'Order delivered.'];
+            const progressWidths = ['40%', '70%', '100%'];
+            let step = 0;
+
+            const interval = setInterval(() => {
+                if (step >= 3 || !document.getElementById('progress-bar')) { // Check if element exists
+                    clearInterval(interval);
+                    return;
+                }
+                progressBar.style.width = progressWidths[step];
+                icons[step].classList.remove('bg-gray-300');
+                icons[step].classList.add('bg-green-500');
+                icons[step].innerHTML = `<i class="fas fa-check"></i>`;
+                icons[step].nextElementSibling.classList.remove('text-gray-500');
+                statusMessage.textContent = messages[step];
+                if(step > 0) deliveryStatus.textContent = deliveryMessages[step-1];
+                step++;
+            }, 5000);
+        }
+
+        // --- User & Location Functions ---
+        function getLocation() {
+            const statusEl = document.getElementById('location-status');
+            const inputEl = document.getElementById('location-input');
+            const btnEl = document.getElementById('location-btn');
+            if (navigator.geolocation) {
+                statusEl.textContent = 'Fetching your location...';
+                btnEl.disabled = true;
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const mockAddress = `Near Lat: ${position.coords.latitude.toFixed(4)}, Lon: ${position.coords.longitude.toFixed(4)}`;
+                        inputEl.value = mockAddress;
+                        state.location = mockAddress;
+                        statusEl.textContent = 'Location found!';
+                        statusEl.style.color = 'green';
+                        btnEl.disabled = false;
+                    },
+                    () => {
+                        statusEl.textContent = 'Unable to retrieve your location. Please enter it manually.';
+                        statusEl.style.color = 'red';
+                        btnEl.disabled = false;
+                    }
+                );
+            } else {
+                statusEl.textContent = "Geolocation is not supported by this browser.";
+            }
+        }
+
+        function findRestaurants() {
+            const locationInput = document.getElementById('location-input');
+            if (!locationInput.value) {
+                alert('Please enter a delivery address first!');
+                return;
+            }
+            state.location = locationInput.value;
+            navigateTo('menu', {});
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('email-address').value;
+            state.user = { name: email.split('@')[0], email: email };
+            saveState();
+            checkAuth();
+            navigateTo('home');
+        }
+
+        function signup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            state.user = { name: name, email: email };
+            saveState();
+            checkAuth();
+            navigateTo('home');
+        }
+
+        function logout() {
+            state.user = null;
+            saveState();
+            checkAuth();
+            navigateTo('home');
+        }
+
+        // --- Cart Functions ---
+        function addToCart(itemId) {
+            const existingItem = state.cart.find(item => item.id === itemId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                const itemToAdd = menuItems.find(item => item.id === itemId);
+                state.cart.push({ ...itemToAdd, quantity: 1 });
+            }
+            saveState();
+            updateCartCount();
+            cartCountEl.classList.add('transform', 'scale-150', 'transition-transform', 'duration-200');
+            setTimeout(() => cartCountEl.classList.remove('transform', 'scale-150'), 200);
+        }
+
+        function updateQuantity(itemId, change) {
+            const cartItem = state.cart.find(item => item.id === itemId);
+            if (cartItem) {
+                cartItem.quantity += change;
+                if (cartItem.quantity <= 0) {
+                    removeFromCart(itemId);
+                } else {
+                    saveState();
+                    updateCartCount();
+                    renderCart();
+                }
+            }
+        }
+
+        function removeFromCart(itemId) {
+            state.cart = state.cart.filter(item => item.id !== itemId);
+            saveState();
+            updateCartCount();
+            renderCart();
+        }
+
+        function placeOrder() {
+            if (!state.user) {
+                alert('Please log in to place an order.');
+                navigateTo('login');
+                return;
+            }
+            if (!state.location) {
+                alert('Please set a delivery location first.');
+                navigateTo('home');
+                return;
+            }
+            if (state.cart.length === 0) {
+                alert('Your cart is empty.');
+                return;
+            }
+            
+            state.cart = [];
+            saveState();
+            updateCartCount();
+            navigateTo('orderTracking');
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            navigateTo('home');
+            updateCartCount();
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
